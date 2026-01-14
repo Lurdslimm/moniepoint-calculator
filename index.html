@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moniepoint Loan EMI Estimator</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .calculator-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            padding: 30px;
+            margin: 20px;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        
+        .header p {
+            color: #7f8c8d;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .note-box {
+            background: #fff8e1;
+            border-left: 4px solid #ffb300;
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .note-box h3 {
+            color: #e65100;
+            margin-top: 0;
+            font-size: 16px;
+        }
+        
+        .note-box ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+        
+        .note-box li {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        
+        .input-group {
+            margin-bottom: 20px;
+        }
+        
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 15px;
+        }
+        
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border 0.3s;
+        }
+        
+        .input-group input:focus, .input-group select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        
+        .btn-calculate {
+            background: linear-gradient(to right, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 15px;
+            width: 100%;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+        
+        .btn-calculate:hover {
+            background: linear-gradient(to right, #2980b9, #2573a7);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(41, 128, 185, 0.3);
+        }
+        
+        .btn-calculate:active {
+            transform: translateY(0);
+        }
+        
+        .results {
+            margin-top: 30px;
+            padding-top: 25px;
+            border-top: 2px dashed #e0e0e0;
+            display: none;
+        }
+        
+        .results h2 {
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .result-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3498db;
+        }
+        
+        .result-card h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            font-size: 16px;
+        }
+        
+        .result-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 10px 0;
+        }
+        
+        .result-details {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .comparison-item {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+        
+        .comparison-item h4 {
+            margin-top: 0;
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        
+        .comparison-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin: 5px 0;
+        }
+        
+        @media (max-width: 480px) {
+            .calculator-container {
+                padding: 20px;
+            }
+            
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="calculator-container">
+        <div class="header">
+            <h1>Moniepoint Loan EMI Estimator</h1>
+            <p>Estimate actual EMI when only principal is reported in credit bureau</p>
+        </div>
+        
+        <div class="note-box">
+            <h3>Important Information</h3>
+            <ul>
+                <li>Credit bureaus typically report only the <strong>principal portion</strong> of Moniepoint loan EMIs</li>
+                <li>The actual EMI (principal + interest) is higher than what appears on your credit report</li>
+                <li>Use this calculator to estimate the actual total EMI</li>
+                <li>For accurate calculation, use your loan offer letter if available</li>
+            </ul>
+        </div>
+        
+        <div class="input-group">
+            <label for="principal">Reported Principal EMI (₦)</label>
+            <input type="number" id="principal" placeholder="e.g., 10000" min="1" step="any">
+        </div>
+        
+        <div class="input-group">
+            <label for="loanAmount">Total Loan Amount (₦) - Optional</label>
+            <input type="number" id="loanAmount" placeholder="e.g., 100000" min="1" step="any">
+        </div>
+        
+        <div class="input-group">
+            <label for="tenure">Loan Tenure (Months)</label>
+            <input type="number" id="tenure" placeholder="e.g., 6" min="1" max="36" step="1">
+        </div>
+        
+        <div class="input-group">
+            <label for="interestMethod">Interest Calculation Method</label>
+            <select id="interestMethod">
+                <option value="flat">Flat Rate (3% per month)</option>
+                <option value="reducing">Reducing Balance (5% per month)</option>
+                <option value="custom">Custom Rate (Enter below)</option>
+            </select>
+        </div>
+        
+        <div class="input-group" id="customRateContainer" style="display: none;">
+            <label for="customRate">Custom Monthly Interest Rate (%)</label>
+            <input type="number" id="customRate" placeholder="e.g., 4" min="0.1" max="20" step="0.1">
+        </div>
+        
+        <button class="btn-calculate" onclick="calculateEMI()">Calculate Actual EMI</button>
+        
+        <div class="results" id="results">
+            <h2>Estimated Results</h2>
+            
+            <div class="result-card">
+                <h3>Actual Total Monthly EMI</h3>
+                <div class="result-value" id="actualEMI">₦0</div>
+                <div class="result-details">This is what you actually pay monthly (Principal + Interest)</div>
+            </div>
+            
+            <div class="comparison">
+                <div class="comparison-item">
+                    <h4>Credit Bureau Report Shows</h4>
+                    <div class="comparison-value" id="reportedEMI">₦0</div>
+                    <div>(Principal only)</div>
+                </div>
+                
+                <div class="comparison-item">
+                    <h4>Difference</h4>
+                    <div class="comparison-value" id="difference">₦0</div>
+                    <div>(Interest portion)</div>
+                </div>
+            </div>
+            
+            <div class="result-card" style="border-left-color: #27ae60;">
+                <h3>Total Loan Cost</h3>
+                <div class="result-value" id="totalCost">₦0</div>
+                <div class="result-details" id="costDetails">Sum of all EMIs over the loan tenure</div>
+            </div>
+            
+            <div class="result-card" style="border-left-color: #e74c3c;">
+                <h3>Total Interest Payable</h3>
+                <div class="result-value" id="totalInterest">₦0</div>
+                <div class="result-details" id="interestDetails">Extra amount paid over the principal</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Show/hide custom rate input
+        document.getElementById('interestMethod').addEventListener('change', function() {
+            const customContainer = document.getElementById('customRateContainer');
+            customContainer.style.display = this.value === 'custom' ? 'block' : 'none';
+        });
+        
+        function calculateEMI() {
+            // Get input values
+            const principalEMI = parseFloat(document.getElementById('principal').value);
+            const loanAmount = document.getElementById('loanAmount').value ? parseFloat(document.getElementById('loanAmount').value) : null;
+            const tenure = parseInt(document.getElementById('tenure').value);
+            const method = document.getElementById('interestMethod').value;
+            
+            // Validate inputs
+            if (!principalEMI || principalEMI <= 0 || !tenure || tenure <= 0) {
+                alert("Please enter valid values for Principal EMI and Loan Tenure");
+                return;
+            }
+            
+            // Determine interest rate based on method
+            let monthlyRate;
+            switch(method) {
+                case 'flat':
+                    monthlyRate = 0.03; // 3% flat rate
+                    break;
+                case 'reducing':
+                    monthlyRate = 0.05; // 5% reducing balance
+                    break;
+                case 'custom':
+                    const customRate = parseFloat(document.getElementById('customRate').value);
+                    if (!customRate || customRate <= 0) {
+                        alert("Please enter a valid custom interest rate");
+                        return;
+                    }
+                    monthlyRate = customRate / 100;
+                    break;
+            }
+            
+            // Calculate actual EMI using different methods
+            let actualEMI, totalInterest, totalCost;
+            let calculatedPrincipalEMI = principalEMI;
+            
+            if (loanAmount) {
+                // If loan amount is provided, we can calculate more accurately
+                
+                // First, calculate what the principal EMI should be based on loan amount
+                calculatedPrincipalEMI = loanAmount / tenure;
+                
+                if (method === 'flat') {
+                    // Flat rate calculation
+                    const monthlyInterest = loanAmount * monthlyRate;
+                    actualEMI = calculatedPrincipalEMI + monthlyInterest;
+                    totalInterest = monthlyInterest * tenure;
+                } else {
+                    // Reducing balance calculation
+                    // Using the formula: EMI = [P x R x (1+R)^N]/[(1+R)^N-1]
+                    const rate = monthlyRate;
+                    const emi = loanAmount * rate * Math.pow(1 + rate, tenure) / (Math.pow(1 + rate, tenure) - 1);
+                    actualEMI = emi;
+                    totalInterest = (emi * tenure) - loanAmount;
+                }
+                
+                // Update the principal EMI field to show the calculated value
+                document.getElementById('principal').value = calculatedPrincipalEMI.toFixed(2);
+            } else {
+                // If only principal EMI is provided, estimate based on that
+                
+                if (method === 'flat') {
+                    // For flat rate, we need to estimate loan amount first
+                    const estimatedLoanAmount = principalEMI * tenure;
+                    const monthlyInterest = estimatedLoanAmount * monthlyRate;
+                    actualEMI = principalEMI + monthlyInterest;
+                    totalInterest = monthlyInterest * tenure;
+                } else {
+                    // For reducing balance, we need to estimate loan amount
+                    // Using approximation: EMI ≈ (Loan Amount / Tenure) + (Loan Amount * Rate)
+                    // So Loan Amount ≈ EMI / (1/Tenure + Rate)
+                    const estimatedLoanAmount = principalEMI / (1/tenure + monthlyRate);
+                    const rate = monthlyRate;
+                    const emi = estimatedLoanAmount * rate * Math.pow(1 + rate, tenure) / (Math.pow(1 + rate, tenure) - 1);
+                    actualEMI = emi;
+                    totalInterest = (emi * tenure) - estimatedLoanAmount;
+                }
+            }
+            
+            // Calculate totals
+            totalCost = actualEMI * tenure;
+            
+            // Format currency
+            const formatCurrency = (amount) => {
+                return '₦' + amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+            };
+            
+            // Display results
+            document.getElementById('reportedEMI').textContent = formatCurrency(principalEMI);
+            document.getElementById('actualEMI').textContent = formatCurrency(actualEMI);
+            
+            const difference = actualEMI - principalEMI;
+            document.getElementById('difference').textContent = formatCurrency(difference);
+            
+            document.getElementById('totalCost').textContent = formatCurrency(totalCost);
+            document.getElementById('totalInterest').textContent = formatCurrency(totalInterest);
+            
+            // Show results section
+            document.getElementById('results').style.display = 'block';
+            
+            // Scroll to results
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+        
+        // Add some sample data for testing
+        window.addEventListener('load', function() {
+            // Pre-fill with sample data for demonstration
+            document.getElementById('principal').value = '10000';
+            document.getElementById('loanAmount').value = '100000';
+            document.getElementById('tenure').value = '6';
+        });
+    </script>
+</body>
+</html>
